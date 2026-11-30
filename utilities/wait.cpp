@@ -1,6 +1,11 @@
-#include <util/delay.h>
 #include "wait.h"
 
-void wait(int16_t time){
-    _delay_ms(time);
+#include <util/delay.h>
+
+void wait(uint16_t ms)
+{
+    while (ms-- > 0)
+    {
+        _delay_ms(1);
+    }
 }
