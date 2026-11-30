@@ -2,9 +2,6 @@
 /**
  * \file blink.h
  * \brief Simple port access class for LEDs.
- *
- * Based on the CLed example from cmake-avr by Matthias Kleemann
- * (THE ANY BEVERAGE-WARE LICENSE).
  */
 
 #include <stdint.h>
@@ -12,7 +9,7 @@
 /**
  * \brief Simple access class for LEDs.
  */
-class CLed
+class CppLed
 {
 public:
     /**
@@ -21,10 +18,10 @@ public:
      * \param ddr  DDRx register of the LED
      * \param pin  bit number of the LED in the port
      */
-    CLed(volatile uint8_t *port, volatile uint8_t *ddr, uint8_t pin);
+    CppLed(volatile uint8_t *port, volatile uint8_t *ddr, uint8_t pin);
 
-    CLed(const CLed &) = delete;
-    CLed &operator=(const CLed &) = delete;
+    CppLed(const CppLed &) = delete;
+    CppLed &operator=(const CppLed &) = delete;
 
     //! switches the LED on
     void on();

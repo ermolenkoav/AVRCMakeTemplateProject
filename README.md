@@ -60,7 +60,7 @@ The only host requirement is Docker (Docker Desktop on macOS/Windows).
 │   ├── printInfo.cmake       # configuration summary
 │   └── scripts/              # build-time helpers (version.h, listing)
 ├── app/                      # firmware executable (main.cpp)
-├── utilities/                # "utilities" library: CLed (blink), wait()
+├── utilities/                # "utilities" library: CppLed (blink), wait()
 ├── libraries/                # one subdirectory per library (uart — stub)
 └── resources/version.h.in    # template of the generated version.h
 ```
@@ -252,8 +252,6 @@ git tag 1.0.0 && git push origin 1.0.0
 
 Remember to bump `project(... VERSION ...)` in `CMakeLists.txt` to match the tag.
 
-## Licenses
+## License
 
-The `CLed` class in `utilities/blink.*` is based on the
-[cmake-avr](https://github.com/mkleemann/cmake-avr) examples by Matthias Kleemann
-("THE ANY BEVERAGE-WARE LICENSE").
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
