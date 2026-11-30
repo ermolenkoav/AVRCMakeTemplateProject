@@ -5,7 +5,7 @@
 
 int main()
 {
-    CLed led(&PORTB, &DDRB, PB1);
+    CppLed led(&PORTB, &DDRB, PB1);
 
     while (true)
     {
