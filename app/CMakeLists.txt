@@ -1,15 +1,10 @@
-# Create target
-add_avr_executable(${CMAKE_PROJECT_NAME} main.cpp)
+add_executable(${PROJECT_NAME} main.cpp)
 
-#####################################################################
-# libraries to link to
-#####################################################################
-target_link_libraries(
-        ${CMAKE_PROJECT_NAME}-${AVR_MCU}.elf
-        ${UTILITIES}
-        ${LIBRARIES}
+target_link_libraries(${PROJECT_NAME} PRIVATE
+        utilities
+        uart
+        version
 )
 
-
-# Rename the output to .elf as we will create multiple files
-set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${PRODUCT_NAME}-{CMAKE_BUILD_TYPE}.elf)
+# .elf/.hex/.eep.hex/.lst/.map + flash/simavr/avarice targets
+avr_add_firmware(${PROJECT_NAME})

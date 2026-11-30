@@ -1,0 +1,27 @@
+# Run from the repository root:
+#   docker compose -f docker/compose.yaml build                     # once, or after editing the Dockerfile
+#   docker compose -f docker/compose.yaml run --rm avr cmake --workflow --preset release
+#   docker compose -f docker/compose.yaml run --rm avr              # interactive shell
+# Relative paths below are resolved from this directory (docker/).
+#
+# The image is a project-independent AVR toolchain: every project created from the
+# template reuses it. The repository is mounted at the same path as on the host, so the
+# project keeps its folder name (= firmware name) and paths in compile_commands.json,
+# debug info and error messages match the host.
+name: avr-toolchain
+
+services:
+  avr:
+    build: .
+    image: avr-dev:ubuntu-26.04
+    volumes:
+      - ..:${PWD:?run docker compose from the repository root}
+    working_dir: ${PWD}
+    stdin_open: true
+    tty: true
+    ports:
+      - "1234:1234"   # simavr GDB server  (needs: run --service-ports ...)
+      - "4242:4242"   # AVaRICE GDB server
+    # Linux only: pass the programmer through to avrdude/avarice, e.g.
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0

@@ -1,0 +1,25 @@
+# Build directories
+/build/
+cmake-build-*/
+
+# User-specific CMake presets (programmer port, toolchain path, ...)
+CMakeUserPresets.json
+
+# Build artifacts (in case of an in-source build)
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.o
+*.obj
+*.a
+*.elf
+*.hex
+*.eep
+*.lst
+*.map
+
+# IDE / OS
+.idea/
+.vscode/
+.cache/
+.DS_Store

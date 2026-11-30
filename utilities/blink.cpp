@@ -1,48 +1,31 @@
 /**
- * \brief simple class for port access for LEDs
+ * \file blink.cpp
+ * \brief Simple port access class for LEDs.
  *
- * \file CLed.cc
- * \author Matthias Kleemann
+ * Based on the CLed example from cmake-avr by Matthias Kleemann
+ * (THE ANY BEVERAGE-WARE LICENSE).
  */
-
-#include <avr/io.h>
 
 #include "blink.h"
 
-/**
- * \brief constructor of LED access class
- * \param PORT to access the LED
- * \param DDR  to set the LED port pin to output
- * \param PIN  to access the LED
- */
-CLed::CLed(volatile uint8_t *PORT, volatile uint8_t *DDR, uint8_t PIN)
-        : m_Port(PORT)
-        , m_Ddr(DDR)
-        , m_Pin(PIN)
+CLed::CLed(volatile uint8_t *port, volatile uint8_t *ddr, uint8_t pin)
+    : m_port(port)
+    , m_mask(static_cast<uint8_t>(1U << pin))
 {
-    *(m_Ddr) |= (1 << m_Pin);
+    *ddr |= m_mask;
 }
 
-//! destructor
-CLed::~CLed()
+void CLed::on()
 {
+    *m_port |= m_mask;
 }
 
-//! switches the LED on
-void CLed::on(void)
+void CLed::off()
 {
-    *(m_Port) |= (1 << m_Pin);
+    *m_port &= static_cast<uint8_t>(~m_mask);
 }
 
-//! switches the LED off
-void CLed::off(void)
+void CLed::toggle()
 {
-    *(m_Port) &= ~(1 << m_Pin);
+    *m_port ^= m_mask;
 }
-
-//! toggles the LED
-void CLed::toggle(void)
-{
-    *(m_Port) ^= (1 << m_Pin);
-}
-
