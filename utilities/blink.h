@@ -1,43 +1,39 @@
 #pragma once
 /**
- * \brief simple class for port access for LEDs
+ * \file blink.h
+ * \brief Simple port access class for LEDs.
  *
- * \file CLed.hh
- * \author Matthias Kleemann
+ * Based on the CLed example from cmake-avr by Matthias Kleemann
+ * (THE ANY BEVERAGE-WARE LICENSE).
  */
 
+#include <stdint.h>
+
 /**
- * \brief simple access class for LEDs
+ * \brief Simple access class for LEDs.
  */
 class CLed
 {
 public:
     /**
-     * \brief constructor of LED access class
-     * \param PORT to access the LED
-     * \param DDR  to set the LED port pin to output
-     * \param PIN  to access the LED
+     * \brief Configures the LED pin as output.
+     * \param port PORTx register of the LED
+     * \param ddr  DDRx register of the LED
+     * \param pin  bit number of the LED in the port
      */
-    CLed(volatile uint8_t *PORT, volatile uint8_t *DDR, uint8_t PIN);
-    //! destructor
-    ~CLed();
+    CLed(volatile uint8_t *port, volatile uint8_t *ddr, uint8_t pin);
+
+    CLed(const CLed &) = delete;
+    CLed &operator=(const CLed &) = delete;
 
     //! switches the LED on
-    void on(void);
+    void on();
     //! switches the LED off
-    void off(void);
+    void off();
     //! toggles the LED
-    void toggle(void);
+    void toggle();
 
 private:
-    CLed();
-    CLed( CLed const &src );
-    CLed& operator=(const CLed &src );
-
-    //! pointer to the LED port
-    volatile uint8_t *m_Port;
-    //! pointer to the LED port's data direction register
-    volatile uint8_t *m_Ddr;
-    //! pin the LED is connected to
-    uint8_t m_Pin;
+    volatile uint8_t *m_port; //!< LED port register
+    uint8_t m_mask;           //!< bit mask of the LED pin
 };

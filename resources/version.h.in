@@ -1,4 +1,17 @@
 #pragma once
+// Generated from resources/version.h.in by cmake/scripts/version.cmake. Do not edit.
 
-#define XXX_STR_HELPER_XXX(x) #x
-#define XXX_STR_XXX(x) XXX_STR_HELPER_XXX(x)
+#define FW_STR_HELPER(x) #x
+#define FW_STR(x) FW_STR_HELPER(x)
+
+#define FW_NAME          "@PROJECT_NAME@"
+#define FW_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define FW_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define FW_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define FW_VERSION       "@PROJECT_VERSION@"
+
+// Number of commits in the current branch (0 outside a git checkout)
+#define FW_BUILD_NUMBER  @BUILD_NUMBER@
+#define FW_GIT_HASH      "@GIT_HASH@"
+// 1 when the firmware was built from a working tree with uncommitted changes
+#define FW_GIT_DIRTY     @GIT_DIRTY@

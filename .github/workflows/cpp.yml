@@ -1,0 +1,74 @@
+name: AVR firmware
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+    tags:
+      - '*.*.*'
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+# A newer push to the same branch/PR cancels the running build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Builds inside the same Docker image as on the development machines (docker/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # full history: version.h uses the commit count as build number
+
+      - name: Build Docker image
+        run: docker compose -f docker/compose.yaml build
+
+      - name: Configure and build
+        run: docker compose -f docker/compose.yaml run --rm -T avr cmake --workflow --preset ci
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: firmware
+          if-no-files-found: error
+          path: |
+            build/ci/app/*.elf
+            build/ci/app/*.hex
+            build/ci/app/*.map
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download firmware
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: firmware
+          path: firmware
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3.0.5
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: false
+          prerelease: false
+          draft: false
+          fail_on_unmatched_files: true
+          files: |
+            firmware/*.elf
+            firmware/*.hex

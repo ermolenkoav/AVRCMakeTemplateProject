@@ -1,8 +1,8 @@
-set(UTILITIES_SOURCE_CODE
+add_library(utilities STATIC
         blink.cpp
-        blink.h
         wait.cpp
+)
+target_sources(utilities PUBLIC FILE_SET HEADERS FILES
+        blink.h
         wait.h
-        )
-
-add_avr_library(UTILITIES ${UTILITIES_SOURCE_CODE})
+)

@@ -1,89 +1,63 @@
 ##########################################################################
-# set compiler options for build types
+# Build type (single-config generators only)
 ##########################################################################
-set(CMAKE_C_STANDARD 17)
-set(CMAKE_CXX_STANDARD 17)
+set(AVR_BUILD_TYPES Debug Release RelWithDebInfo MinSizeRel)
+
+get_property(_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT _is_multi_config)
+    if(NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+    endif()
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS ${AVR_BUILD_TYPES})
+    if(NOT CMAKE_BUILD_TYPE IN_LIST AVR_BUILD_TYPES)
+        message(FATAL_ERROR "Unknown CMAKE_BUILD_TYPE '${CMAKE_BUILD_TYPE}'. Use one of: ${AVR_BUILD_TYPES}")
+    endif()
+endif()
+unset(_is_multi_config)
+
+##########################################################################
+# Language standards
+##########################################################################
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# C++20 modules are not used: skip the dependency scanning step
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-add_definitions("-DF_CPU=${MCU_SPEED}")
-add_definitions("-fpack-struct")
-add_definitions("-fshort-enums")
-add_definitions("-Wall")
-add_definitions("-pedantic")
-add_definitions("-pedantic-errors")
-add_definitions("-funsigned-char")
-add_definitions("-funsigned-bitfields")
-add_definitions("-ffunction-sections")
-add_definitions("-c")
-#add_compile_options(
-#        -mmcu=${AVR_MCU} # MCU
-#        -Os # optimize
-#        -Wall # enable warnings
-#        -Wno-main
-#        -Wundef
-#        -pedantic
-#        -Werror
-#        -Wfatal-errors
-#        -Wl,--relax,--gc-sections
-#        -g
-#        -gdwarf-2
-#        -funsigned-char # a few optimizations
-#        -funsigned-bitfields
-#        -fpack-struct
-#        -fshort-enums
-#        -ffunction-sections
-#        -fdata-sections
-#        -fno-split-wide-types
-#        -fno-tree-scev-cprop
-#)
+# Treat warnings as errors with -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+# (built into CMake; the CI preset turns it on).
 
 ##########################################################################
-# compiler options for all build types
+# Flags for every target of the firmware.
+# The whole project is built for a single MCU, so these are global.
 ##########################################################################
-if(CMAKE_BUILD_TYPE MATCHES Release)
-    set(CMAKE_C_FLAGS_RELEASE "-Os")
-    set(CMAKE_CXX_FLAGS_RELEASE "-Os")
+add_compile_definitions(F_CPU=${AVR_F_CPU}UL)
 
-    option(ENABLE_UNIT_TESTS "Unit testing included" OFF)
-    option(WARNINGS_AS_ERRORS "Compiler warnings as errors" OFF)
-    option(OPT_ASAN "Address Sanitizer" OFF)
-endif(CMAKE_BUILD_TYPE MATCHES Release)
+add_compile_options(
+        -mmcu=${AVR_MCU}
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wshadow
+        -Wundef
+        -funsigned-char
+        -funsigned-bitfields
+        -fshort-enums
+        -ffunction-sections
+        -fdata-sections
+        # No libstdc++/unwinder on AVR: disable features that need runtime support
+        $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
+        $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
+        $<$<COMPILE_LANGUAGE:CXX>:-fno-threadsafe-statics>
+        $<$<COMPILE_LANGUAGE:CXX>:-fno-use-cxa-atexit>
+)
 
-if(CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
-    set(CMAKE_C_FLAGS_RELWITHDEBINFO "-Os -save-temps -g -gdwarf-3 -gstrict-dwarf")
-    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-Os -save-temps -g -gdwarf-3 -gstrict-dwarf")
-endif(CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
-
-if(CMAKE_BUILD_TYPE MATCHES Debug)
-    set(CMAKE_C_FLAGS_DEBUG "-O0 -save-temps -g -gdwarf-3 -gstrict-dwarf")
-    set(CMAKE_CXX_FLAGS_DEBUG "-O0 -save-temps -g -gdwarf-3 -gstrict-dwarf")
-
-    option(ENABLE_UNIT_TESTS "Unit testing included" OFF)
-    option(WARNINGS_AS_ERRORS "Compiler warnings as errors" OFF)
-    option(OPT_ASAN "Address Sanitizer" OFF)
-endif(CMAKE_BUILD_TYPE MATCHES Debug)
-
-##########################################################################
-# some cmake cross-compile necessities
-##########################################################################
-set(CMAKE_FIND_ROOT_PATH "/opt/homebrew/opt/avr-gcc@14")
-
-if(DEFINED ENV{AVR_FIND_ROOT_PATH})
-    set(CMAKE_FIND_ROOT_PATH $ENV{AVR_FIND_ROOT_PATH})
-endif(DEFINED ENV{AVR_FIND_ROOT_PATH})
-
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-
-# not added automatically, since CMAKE_SYSTEM_NAME is "generic"
-set(CMAKE_SYSTEM_INCLUDE_PATH "${CMAKE_FIND_ROOT_PATH}/include")
-set(CMAKE_SYSTEM_LIBRARY_PATH "${CMAKE_FIND_ROOT_PATH}/lib")
-
-##########################################################################
-# status messages for generating
-##########################################################################
-message(STATUS "Set CMAKE_FIND_ROOT_PATH to ${CMAKE_FIND_ROOT_PATH}")
-message(STATUS "Set CMAKE_SYSTEM_INCLUDE_PATH to ${CMAKE_SYSTEM_INCLUDE_PATH}")
-message(STATUS "Set CMAKE_SYSTEM_LIBRARY_PATH to ${CMAKE_SYSTEM_LIBRARY_PATH}")
+add_link_options(
+        -mmcu=${AVR_MCU}
+        LINKER:--gc-sections
+        LINKER:--relax
+)
